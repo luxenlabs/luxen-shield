@@ -1,0 +1,40 @@
+name: 'Luxen Shield Security Scan'
+description: 'Scan Solidity smart contracts for vulnerabilities using Luxen Shield AI Analysis.'
+author: 'Luxen Labs'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  api_key:
+    description: 'API Key for Luxen Shield (Optional for public endpoint)'
+    required: false
+  fail_on:
+    description: 'Comma-separated severity levels that will fail the build (e.g. Critical,High)'
+    required: false
+    default: 'Critical,High'
+  github_token:
+    description: 'GitHub Token for posting PR comments'
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install Dependencies
+      shell: bash
+      run: npm install node-fetch@2 --no-save
+
+    - name: Run Luxen Shield Scanner
+      shell: bash
+      env:
+        LUXEN_API_URL: 'https://luxenaudit.onrender.com/analyze'
+        LUXEN_API_KEY: ${{ inputs.api_key }}
+        FAIL_ON: ${{ inputs.fail_on }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+      run: node ${{ github.action_path }}/scripts/ci/scan.js
